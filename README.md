@@ -14,11 +14,11 @@ The starter project is https://github.com/t-ishii66/mcp-rag-from-scratch. Its ba
 
 
 
-\- `part\_a/` retrieval improvement (heading-based chunking) and its comparison
+\- `part_a/` retrieval improvement (heading-based chunking) and its comparison
 
-\- `part\_c/` grounded-answer safeguard test
+\- `part_c/` grounded-answer safeguard test
 
-\- `part\_d/` the ReAct agent and its error-handling demo
+\- `part_d/` the ReAct agent and its error-handling demo
 
 \- `evidence/` terminal output of every run used in the report
 
@@ -56,7 +56,7 @@ If huggingface.co answers with HTTP 429 (rate limit), try a different network an
 
 
 
-Build the vector index once. `tools/query\_chromadb.py` skips indexing when the ChromaDB folder
+Build the vector index once. `tools/query_chromadb.py` skips indexing when the ChromaDB folder
 
 already exists, and a fresh Docker volume creates that folder empty, so build it explicitly:
 
@@ -64,7 +64,7 @@ already exists, and a fresh Docker volume creates that folder empty, so build it
 
 ```
 
-docker compose exec app uv run python -c "from pathlib import Path; from server.indexer import index\_documents; from server.config import CONFIG; index\_documents(documents\_path=Path(CONFIG\['documents\_path']), chroma\_path=Path(CONFIG\['chroma\_path']))"
+docker compose exec app uv run python -c "from pathlib import Path; from server.indexer import index_documents; from server.config import CONFIG; index_documents(documents_path=Path(CONFIG\['documents_path']), chroma_path=Path(CONFIG\['chroma_path']))"
 
 ```
 
@@ -72,7 +72,7 @@ docker compose exec app uv run python -c "from pathlib import Path; from server.
 
 After the first download the models are cached in Docker volumes. Do not run `docker compose down -v`,
 
-because it deletes them. Adding `-e HF\_HUB\_OFFLINE=1` after `exec` (before `app`) makes a run skip network checks.
+because it deletes them. Adding `-e HF_HUB_OFFLINE=1` after `exec` (before `app`) makes a run skip network checks.
 
 
 
@@ -84,13 +84,13 @@ Part A (RAG pipeline):
 
 ```
 
-docker compose exec app uv run python steps/01\_chromadb.py
+docker compose exec app uv run python steps/01_chromadb.py
 
-docker compose exec app uv run python tools/query\_chromadb.py
+docker compose exec app uv run python tools/query_chromadb.py
 
-docker compose exec app uv run python part\_a/chunk\_compare.py
+docker compose exec app uv run python part_a/chunk_compare.py
 
-docker compose exec app uv run python part\_a/cat\_check.py
+docker compose exec app uv run python part_a/cat_check.py
 
 ```
 
@@ -100,9 +100,9 @@ Part B (MCP):
 
 ```
 
-docker compose exec app uv run python steps/02\_mcp\_raw.py
+docker compose exec app uv run python steps/02_mcp_raw.py
 
-docker compose exec app uv run python steps/03\_mcp\_sdk.py
+docker compose exec app uv run python steps/03_mcp_sdk.py
 
 ```
 
@@ -112,11 +112,11 @@ Part C (LLM + RAG):
 
 ```
 
-docker compose exec app uv run python steps/04\_rag.py
+docker compose exec app uv run python steps/04_rag.py
 
 docker compose exec app uv run python -m client.main
 
-docker compose exec app uv run python part\_c/rag\_guard.py
+docker compose exec app uv run python part_c/rag_guard.py
 
 ```
 
@@ -126,11 +126,11 @@ Part D (ReAct agent). With no argument it runs the challenge request; otherwise 
 
 ```
 
-docker compose exec app uv run python part\_d/react\_agent.py
+docker compose exec app uv run python part_d/react_agent.py
 
-docker compose exec app uv run python part\_d/react\_agent.py "How much is a flat white?"
+docker compose exec app uv run python part_d/react_agent.py "How much is a flat white?"
 
-docker compose exec app uv run python part\_d/error\_demo.py
+docker compose exec app uv run python part_d/error_demo.py
 
 ```
 
@@ -138,11 +138,11 @@ docker compose exec app uv run python part\_d/error\_demo.py
 
 The agent calls the LLM several times on CPU, so the challenge request takes several minutes.
 
-Each run saves its trace as `part\_d/trace\_<timestamp>.json`.
+Each run saves its trace as `part_d/trace_<timestamp>.json`.
 
 
 
-\## Design of the ReAct agent (`part\_d/react\_agent.py`)
+\## Design of the ReAct agent (`part_d/react_agent.py`)
 
 
 
@@ -150,21 +150,21 @@ Each run saves its trace as `part\_d/trace\_<timestamp>.json`.
 
 \- Each iteration the LLM chooses either a tool call or a final answer. The application, not the LLM,
 
-&#x20; executes the tool through the MCP client (`session.call\_tool`).
+&#x20; executes the tool through the MCP client (`session.call_tool`).
 
 \- The tool call and its result are appended to the message history, so the next decision sees them.
 
 \- Only the first tool call of each LLM turn is executed, so the model has to read a result before the next call.
 
-\- Safeguards: `MAX\_STEPS` limit with a forced final answer, unknown tool names, malformed or missing
+\- Safeguards: `MAX_STEPS` limit with a forced final answer, unknown tool names, malformed or missing
 
 &#x20; arguments, tool exceptions and timeouts (all returned to the LLM as an `ERROR:` observation),
 
-&#x20; a repeated-call guard, `top\_k` capped by the application, a planning step with a coverage check,
+&#x20; a repeated-call guard, `top_k` capped by the application, a planning step with a coverage check,
 
 &#x20; and a citation check on the final answer.
 
-\- Earlier versions are kept as `react\_agent\_v\*.py` to show how the agent changed between runs.
+\- Earlier versions are kept as `react_agent_v\*.py` to show how the agent changed between runs.
 
 
 
@@ -172,17 +172,17 @@ Each run saves its trace as `part\_d/trace\_<timestamp>.json`.
 
 
 
-\- `part\_a\_\*`: pipeline run, five test questions, whole-file vs chunked comparison, cat-question diagnostic
+\- `part_a_\*`: pipeline run, five test questions, whole-file vs chunked comparison, cat-question diagnostic
 
-\- `part\_b\_\*`: raw JSON-RPC exchange and SDK client run
+\- `part_b_\*`: raw JSON-RPC exchange and SDK client run
 
-\- `part\_c\_\*`: LLM + RAG run, six questions, safeguard test
+\- `part_c_\*`: LLM + RAG run, six questions, safeguard test
 
-\- `part\_d\_challenge\_run1..4`: the challenge request with successive agent versions
+\- `part_d_challenge_run1..4`: the challenge request with successive agent versions
 
-\- `part\_d\_simple\_run\*`: single-question runs
+\- `part_d_simple_run\*`: single-question runs
 
-\- `part\_d\_error\_demo`: error-handling cases
+\- `part_d_error_demo`: error-handling cases
 
 
 
@@ -210,7 +210,7 @@ This is not needed on a network that can reach Docker Hub.
 
 \- The citation check only verifies that a cited file was retrieved, not that the cited file contains the fact.
 
-\- The MCP server returns whole files. The chunking improvement is in `part\_a/` only and is not wired into the server.
+\- The MCP server returns whole files. The chunking improvement is in `part_a/` only and is not wired into the server.
 
 \- Results vary from run to run.
 
